@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "Walmart PX/TMX/Akamai Dumper",
+  "version": "0.1.0",
+  "description": "Captures PerimeterX, ThreatMetrix, and Akamai state on walmart.com for reverse-engineering. Local-only — nothing leaves your machine.",
+  "permissions": [
+    "storage",
+    "downloads",
+    "webRequest",
+    "cookies",
+    "declarativeNetRequest",
+    "userScripts",
+    "debugger",
+    "tabs"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "csp_strip",
+        "enabled": true,
+        "path": "dnr_rules.json"
+      }
+    ]
+  },
+  "host_permissions": [
+    "*://*.walmart.com/*",
+    "*://*.px-cloud.net/*",
+    "*://*.px-cdn.net/*",
+    "*://*.perimeterx.net/*",
+    "*://*.online-metrix.net/*",
+    "*://*.crcldu.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.walmart.com/*",
+        "*://*.online-metrix.net/*",
+        "*://*.perimeterx.net/*",
+        "*://*.px-cloud.net/*",
+        "*://*.px-cdn.net/*",
+        "*://*.crcldu.com/*"
+      ],
+      "js": ["content_bridge.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "*://*.walmart.com/*",
+        "*://*.online-metrix.net/*",
+        "*://*.perimeterx.net/*",
+        "*://*.px-cloud.net/*",
+        "*://*.px-cdn.net/*",
+        "*://*.crcldu.com/*"
+      ],
+      "js": ["content_main.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Walmart PX/TMX Dumper"
+  }
+}

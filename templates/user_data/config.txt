@@ -1,0 +1,2 @@
+# US rotating proxy (host:port:user:pass)
+PROXY=gw-us.proxyventure.io:7777:pkg-private2:8gtzhabzgzyqsmea

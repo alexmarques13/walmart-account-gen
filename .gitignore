@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets / env
+.env
+.env.*
+
+# Runtime data (live next to the app). Seed files in templates/user_data/ stay tracked.
+/user_data/
+/logs/
+/browser_data/
+
+# Local Chromium (~170 MB) from PLAYWRIGHT_BROWSERS_PATH
+/browsers/
+
+# PyInstaller / release artifacts
+build/
+dist/
+release/
+
+# Ad-hoc dumps
+/*.png
+/*.har
+/fp_*.txt

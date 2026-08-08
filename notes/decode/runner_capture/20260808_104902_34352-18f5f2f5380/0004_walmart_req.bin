@@ -1,0 +1,1 @@
+{"query":"query shippingCountryList{shippingCountryList{countryDetails{code phoneCode flagAssetUrl name}errors{code}}}","variables":{}}

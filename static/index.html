@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walmart // Account Gen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #060b14;
+  color: #ccc;
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, #0e1a2a 39px, #0e1a2a 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, #0e1a2a 39px, #0e1a2a 40px);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 4px);
+  pointer-events: none; z-index: 9999;
+}
+::selection { background: #ff2d7866; color: #fff; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 60px; }
+.title-bar { text-align: center; margin-bottom: 28px; }
+.app-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px; letter-spacing: 8px; text-transform: uppercase;
+  color: #ff2d78;
+  text-shadow: 0 0 24px #ff2d78, 0 0 60px #ff2d7855;
+}
+.app-sub {
+  color: #6a2040; font-size: 10px;
+  letter-spacing: 3px; margin-top: 4px; text-transform: uppercase;
+}
+.grid {
+  display: grid; gap: 18px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "input run"
+    "input workers"
+    "log log"
+    "output output";
+}
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; grid-template-areas: "input" "run" "workers" "log" "output"; }
+}
+.area-input { grid-area: input; }
+.area-run { grid-area: run; }
+.area-workers { grid-area: workers; }
+.area-log { grid-area: log; }
+.area-output { grid-area: output; }
+
+.panel { border-radius: 2px; overflow: hidden; }
+.panel-pink   { border: 1px solid #ff2d78; box-shadow: 0 0 32px #ff2d7840, inset 0 0 40px #ff2d780a; }
+.panel-cyan   { border: 1px solid #00fff7; box-shadow: 0 0 32px #00fff740, inset 0 0 40px #00fff70a; }
+.panel-purple { border: 1px solid #bf5fff; box-shadow: 0 0 32px #bf5fff40, inset 0 0 40px #bf5fff0a; }
+
+.panel-header {
+  padding: 9px 16px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+}
+.panel-header .dot { width: 6px; height: 6px; border-radius: 50%; background: #00000055; }
+.panel-header .meta { margin-left: auto; font-family: 'Share Tech Mono', monospace; letter-spacing: 1px; opacity: .7; font-size: 11px; }
+
+.ph-pink   { background: #ff2d78; color: #000; }
+.ph-cyan   { background: #00fff7; color: #000; }
+.ph-purple { background: #bf5fff; color: #000; }
+
+.panel-body { background: #08090f; padding: 16px; }
+
+.tabs { display: flex; gap: 0; border-bottom: 1px solid #00fff733; margin-bottom: 12px; }
+.tab {
+  background: transparent; border: none; color: #00fff788;
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px;
+  padding: 8px 14px; cursor: pointer; text-transform: uppercase;
+  border-bottom: 2px solid transparent; transition: all .15s;
+}
+.tab:hover { color: #00fff7; }
+.tab.active { color: #00fff7; border-bottom-color: #00fff7; text-shadow: 0 0 8px #00fff766; }
+.tab-pink { color: #ff2d7888; }
+.tab-pink:hover, .tab-pink.active { color: #ff2d78; border-bottom-color: #ff2d78; text-shadow: 0 0 8px #ff2d7866; }
+.tabs-pink { border-bottom-color: #ff2d7833; }
+
+.editor {
+  width: 100%; min-height: 280px;
+  background: #04060c; color: #c8e8ff;
+  border: 1px solid #00fff744; padding: 10px 12px;
+  font-family: 'Share Tech Mono', monospace; font-size: 12px; line-height: 1.4;
+  resize: vertical; outline: none;
+  caret-color: #00fff7;
+}
+.editor:focus { border-color: #00fff7; box-shadow: 0 0 12px #00fff744; }
+.editor.readonly { color: #ffd47a; border-color: #ff2d7844; caret-color: transparent; }
+.editor.readonly:focus { border-color: #ff2d7888; box-shadow: 0 0 12px #ff2d7844; }
+
+.btn-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.btn {
+  background: transparent; cursor: pointer;
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px;
+  padding: 9px 16px; transition: all .15s;
+  text-transform: uppercase;
+}
+.btn-cyan   { border: 1px solid #00fff7; color: #00fff7; text-shadow: 0 0 6px #00fff7; box-shadow: 0 0 8px #00fff733; }
+.btn-pink   { border: 1px solid #ff2d78; color: #ff2d78; text-shadow: 0 0 6px #ff2d78; box-shadow: 0 0 8px #ff2d7833; }
+.btn-purple { border: 1px solid #bf5fff; color: #bf5fff; text-shadow: 0 0 6px #bf5fff; box-shadow: 0 0 8px #bf5fff33; }
+.btn-cyan:hover   { background: #00fff712; box-shadow: 0 0 20px #00fff766; }
+.btn-pink:hover   { background: #ff2d7812; box-shadow: 0 0 20px #ff2d7866; }
+.btn-purple:hover { background: #bf5fff12; box-shadow: 0 0 20px #bf5fff66; }
+.btn[disabled] { opacity: .35; cursor: not-allowed; box-shadow: none; }
+.btn[disabled]:hover { background: transparent; box-shadow: none; }
+
+.spacer { flex: 1; }
+.muted { color: #6a8aa8; font-size: 10px; letter-spacing: 1px; }
+
+.config-row { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.config-input { display: flex; flex-direction: column; gap: 4px; }
+.config-input label {
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px;
+  color: #ff2d7899; text-transform: uppercase;
+}
+.config-input input {
+  background: #04060c; color: #ff2d78;
+  border: 1px solid #ff2d7844; padding: 7px 10px;
+  font-family: 'Share Tech Mono', monospace; font-size: 14px; width: 90px;
+  outline: none; caret-color: #ff2d78;
+}
+.config-input input:focus { border-color: #ff2d78; box-shadow: 0 0 10px #ff2d7844; }
+.config-input select {
+  background: #04060c; color: #ff2d78;
+  border: 1px solid #ff2d7844; padding: 7px 10px;
+  font-family: 'Share Tech Mono', monospace; font-size: 14px;
+  outline: none; cursor: pointer;
+}
+.config-input select:focus { border-color: #ff2d78; box-shadow: 0 0 10px #ff2d7844; }
+
+.counter-row { display: flex; gap: 14px; margin: 12px 0; flex-wrap: wrap; }
+.counter {
+  flex: 1; min-width: 96px; padding: 10px 12px;
+  border: 1px solid #ff2d7833; background: #0a0a14;
+}
+.counter-label {
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px;
+  color: #ff2d7866; text-transform: uppercase;
+}
+.counter-value {
+  font-family: 'Orbitron', sans-serif; font-size: 22px;
+  color: #ff2d78; text-shadow: 0 0 12px #ff2d7866; margin-top: 2px;
+}
+.counter.cyan { border-color: #00fff733; }
+.counter.cyan .counter-label { color: #00fff766; }
+.counter.cyan .counter-value { color: #00fff7; text-shadow: 0 0 12px #00fff766; }
+.counter.green { border-color: #aaff5533; }
+.counter.green .counter-label { color: #aaff5566; }
+.counter.green .counter-value { color: #aaff55; text-shadow: 0 0 12px #aaff5566; }
+.counter.red { border-color: #ff556e33; }
+.counter.red .counter-label { color: #ff556e88; }
+.counter.red .counter-value { color: #ff556e; text-shadow: 0 0 12px #ff556e66; }
+
+.status-pill {
+  display: inline-block; padding: 3px 10px;
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+.status-idle    { color: #6a8aa8; }
+.status-running { color: #00fff7; text-shadow: 0 0 8px #00fff7; animation: pulse 1.4s infinite; }
+.status-done    { color: #aaff55; text-shadow: 0 0 8px #aaff55; }
+.status-stopped { color: #ff556e; text-shadow: 0 0 8px #ff556e; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+
+.worker-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; margin-bottom: 4px;
+  background: #0a0a14; border-left: 3px solid #ff2d7866;
+  font-size: 12px;
+}
+.worker-row.idle    { border-left-color: #6a8aa866; }
+.worker-row.running { border-left-color: #00fff7; box-shadow: inset 0 0 12px #00fff70a; }
+.worker-row.done    { border-left-color: #aaff55; }
+.worker-row.fail    { border-left-color: #ff556e; }
+.worker-id {
+  font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px;
+  color: #00fff7; text-shadow: 0 0 6px #00fff766; width: 30px;
+}
+.worker-email { color: #ccc; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.worker-step {
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px;
+  color: #ff2d78; text-transform: uppercase;
+  padding: 2px 6px; border: 1px solid #ff2d7844;
+}
+
+/* Fixed-ish, internally scrollable workers list. Without this the panel grows
+   one row per worker (up to 100 = ~3500px) and, because area-workers shares its
+   grid row with the spanning input panel, it stretches the whole left column. */
+#workers-body {
+  min-height: 96px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+#workers-body::-webkit-scrollbar { width: 8px; }
+#workers-body::-webkit-scrollbar-track { background: #0a0a14; }
+#workers-body::-webkit-scrollbar-thumb { background: #ff2d7855; border-radius: 4px; }
+#workers-body::-webkit-scrollbar-thumb:hover { background: #ff2d7899; }
+
+.log-wrap {
+  height: 380px; overflow-y: auto;
+  background: #04060c; padding: 8px 12px;
+  border: 1px solid #bf5fff44;
+  font-size: 11px; line-height: 1.5;
+}
+.log-wrap::-webkit-scrollbar { width: 8px; background: #04060c; }
+.log-wrap::-webkit-scrollbar-thumb { background: #bf5fff44; }
+.log-wrap::-webkit-scrollbar-thumb:hover { background: #bf5fff88; }
+
+.log-line { display: flex; gap: 8px; padding: 1px 0; }
+.log-time { color: #4a6580; flex-shrink: 0; }
+.log-tag {
+  flex-shrink: 0;
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 1px;
+  padding: 0 4px; min-width: 40px; text-align: center;
+}
+.log-msg { color: #c8d8e8; word-break: break-word; }
+.log-INFO    .log-tag { color: #00fff7; }
+.log-WARNING .log-tag { color: #ffaa55; }
+.log-ERROR   .log-tag { color: #ff556e; }
+.log-WARNING .log-msg { color: #ffd0a0; }
+.log-ERROR   .log-msg { color: #ff8a9a; }
+.log-EVENT   .log-tag { color: #bf5fff; }
+.log-SUCCESS .log-tag { color: #aaff55; }
+.log-SUCCESS .log-msg { color: #d0ff90; }
+
+.conn-pill {
+  position: fixed; top: 12px; right: 16px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px;
+  z-index: 100;
+  background: #060b14cc; backdrop-filter: blur(4px);
+}
+.conn-online { color: #aaff55; box-shadow: 0 0 8px #aaff5544; }
+.conn-offline { color: #ff556e; box-shadow: 0 0 8px #ff556e44; }
+
+.version-pill {
+  position: fixed; top: 12px; left: 16px;
+  padding: 4px 10px;
+  border: 1px solid #6a8aa866; color: #6a8aa8;
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px;
+  z-index: 100;
+  background: #060b14cc; backdrop-filter: blur(4px);
+}
+.browsers-chip {
+  position: fixed; top: 12px; left: 110px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid #6a8aa866; color: #6a8aa8;
+  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px;
+  z-index: 100;
+  background: #060b14cc; backdrop-filter: blur(4px);
+  display: flex; align-items: center; gap: 6px;
+}
+.browsers-chip.warn { border-color: #f5c51866; color: #f5c518; }
+.browsers-chip.critical { border-color: #ff556e; color: #ff556e; box-shadow: 0 0 8px #ff556e44; }
+.browsers-clear-btn {
+  background: transparent; border: 1px solid currentColor; color: inherit;
+  font-family: inherit; font-size: 7px; letter-spacing: 2px;
+  padding: 2px 6px; cursor: pointer; opacity: 0.8;
+}
+.browsers-clear-btn:hover { opacity: 1; }
+.browsers-clear-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.update-banner {
+  display: none;
+  margin: 0 auto 22px;
+  padding: 12px 18px;
+  border: 1px solid #bf5fff;
+  background: #1a0c2acc;
+  box-shadow: 0 0 32px #bf5fff44, inset 0 0 28px #bf5fff0a;
+  align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.update-banner.visible { display: flex; }
+.update-banner-text {
+  font-family: 'Share Tech Mono', monospace; font-size: 13px;
+  color: #d8c0ff; flex: 1;
+}
+.update-banner-text strong {
+  font-family: 'Orbitron', sans-serif; letter-spacing: 2px;
+  color: #bf5fff; text-shadow: 0 0 10px #bf5fff66;
+}
+.update-banner-status {
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px;
+  color: #d0a8ff;
+}
+</style>
+</head>
+<body>
+<div id="conn" class="conn-pill conn-offline">DISCONNECTED</div>
+<div id="version" class="version-pill">v?.?.?</div>
+<div id="browsers-chip" class="browsers-chip" title="Patchright Chromium cache size">
+  <span id="browsers-size">— MB</span>
+  <button id="btn-clear-browsers" class="browsers-clear-btn" title="Wipe the Chromium cache (next launch re-downloads ~170 MB)">CLEAR</button>
+</div>
+
+<div class="wrap">
+  <div class="title-bar">
+    <div class="app-title">Walmart // Account Gen</div>
+    <div class="app-sub">advertising tenant · mobile signup flow</div>
+  </div>
+
+  <div id="update-banner" class="update-banner">
+    <div class="update-banner-text" id="update-banner-text">—</div>
+    <div class="update-banner-status" id="update-banner-status"></div>
+    <button id="btn-update-apply" class="btn btn-purple">APPLY UPDATE</button>
+  </div>
+
+  <div class="grid">
+    <section class="area-input panel panel-cyan">
+      <div class="panel-header ph-cyan">
+        <span class="dot"></span> INPUT FILES
+        <span class="meta" id="input-meta">—</span>
+      </div>
+      <div class="panel-body">
+        <div class="tabs">
+          <button class="tab active" data-tab="config">config.txt</button>
+          <button class="tab" data-tab="emails">emails.txt</button>
+        </div>
+        <textarea id="editor-input" class="editor" spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button id="btn-save" class="btn btn-cyan">SAVE</button>
+          <button id="btn-reload" class="btn btn-cyan">RELOAD</button>
+          <span class="spacer"></span>
+          <span id="input-status" class="muted">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="area-run panel panel-pink">
+      <div class="panel-header ph-pink">
+        <span class="dot"></span> RUN
+        <span class="meta" id="run-meta">—</span>
+      </div>
+      <div class="panel-body">
+        <div class="config-row">
+          <div class="config-input">
+            <label>NUM_CONCURRENT</label>
+            <input type="number" id="cfg-concurrent" min="1" max="100" value="10">
+          </div>
+          <div class="config-input">
+            <label>MAX_TOTAL_ACCOUNTS</label>
+            <input type="number" id="cfg-max" min="1" value="10000">
+          </div>
+          <div class="config-input">
+            <label>EMAIL_SOURCE</label>
+            <select id="cfg-source">
+              <option value="emails">emails.txt</option>
+              <option value="outlooks">outlooks.csv (OAuth)</option>
+            </select>
+          </div>
+        </div>
+        <div class="counter-row">
+          <div class="counter cyan">
+            <div class="counter-label">STATUS</div>
+            <div class="counter-value" style="font-size:14px;letter-spacing:3px">
+              <span id="status-pill" class="status-pill status-idle">IDLE</span>
+            </div>
+          </div>
+          <div class="counter">
+            <div class="counter-label">ATTEMPTS</div>
+            <div class="counter-value" id="counter-attempts">0</div>
+          </div>
+          <div class="counter green">
+            <div class="counter-label">OK</div>
+            <div class="counter-value" id="counter-ok">0</div>
+          </div>
+          <div class="counter red">
+            <div class="counter-label">FAIL</div>
+            <div class="counter-value" id="counter-fail">0</div>
+          </div>
+          <div class="counter">
+            <div class="counter-label">QUEUE</div>
+            <div class="counter-value" id="counter-queue">0</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-start" class="btn btn-pink">START</button>
+          <button id="btn-stop" class="btn btn-pink" disabled>STOP</button>
+          <span class="spacer"></span>
+          <span class="muted" id="run-duration"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="area-workers panel panel-pink">
+      <div class="panel-header ph-pink">
+        <span class="dot"></span> WORKERS
+        <span class="meta" id="worker-meta">—</span>
+      </div>
+      <div class="panel-body" id="workers-body">
+        <div class="muted">no workers</div>
+      </div>
+    </section>
+
+    <section class="area-log panel panel-purple">
+      <div class="panel-header ph-purple">
+        <span class="dot"></span> EVENT LOG
+        <span class="meta" id="log-meta">0 events</span>
+      </div>
+      <div class="panel-body">
+        <div class="log-wrap" id="log-wrap"></div>
+        <div class="btn-row">
+          <button id="btn-log-clear" class="btn btn-purple">CLEAR</button>
+          <label class="muted" style="display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="auto-scroll" checked> AUTO-SCROLL
+          </label>
+          <span class="spacer"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="area-output panel panel-pink">
+      <div class="panel-header ph-pink">
+        <span class="dot"></span> OUTPUT FILES
+        <span class="meta" id="output-meta">—</span>
+      </div>
+      <div class="panel-body">
+        <div class="tabs tabs-pink">
+          <button class="tab tab-pink active" data-otab="successful">successful_accounts.txt</button>
+          <button class="tab tab-pink" data-otab="remaining">remaining_emails.txt</button>
+          <button class="tab tab-pink" data-otab="taken">taken_emails.txt</button>
+          <button class="tab tab-pink" data-otab="velocity_failed">velocity_failed_emails.txt</button>
+          <button class="tab tab-pink" data-otab="maybe">maybe.txt</button>
+          <button class="tab tab-pink" data-otab="pending_otp">walmart_pending_otp.csv</button>
+          <button class="tab tab-pink" data-otab="outlooks">outlooks.csv</button>
+        </div>
+        <textarea id="editor-output" class="editor readonly" spellcheck="false" readonly></textarea>
+        <div class="btn-row">
+          <button id="btn-output-refresh" class="btn btn-pink">REFRESH</button>
+          <button id="btn-output-download" class="btn btn-pink">DOWNLOAD</button>
+          <button id="btn-output-export" class="btn btn-pink">EXPORT+OUTLOOKS</button>
+          <button id="btn-output-dedupe" class="btn btn-pink" style="display:none">DEDUPE</button>
+          <span class="spacer"></span>
+          <span class="muted" id="output-status">—</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const state = {
+  inputTab: 'config',
+  outputTab: 'successful',
+  inputDirty: false,
+  ws: null,
+  wsRetries: 0,
+  running: false,
+  workers: {},
+  logCount: 0,
+};
+const MAX_LOG_LINES = 500;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    headers: opts.body ? {'Content-Type': 'application/json'} : {},
+    ...opts,
+  });
+  if (!r.ok) {
+    const text = await r.text();
+    throw new Error(path + ': ' + r.status + ' ' + text);
+  }
+  return r.json();
+}
+
+document.querySelectorAll('.tab[data-tab]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (state.inputDirty) {
+      if (!confirm('Unsaved changes will be lost. Switch tab?')) return;
+    }
+    document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.inputTab = btn.dataset.tab;
+    await loadInput();
+  });
+});
+
+document.querySelectorAll('.tab[data-otab]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    document.querySelectorAll('.tab[data-otab]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.outputTab = btn.dataset.otab;
+    updateDedupeVisibility();
+    await loadOutput();
+  });
+});
+
+const inputEditor = document.getElementById('editor-input');
+inputEditor.addEventListener('input', () => {
+  state.inputDirty = true;
+  document.getElementById('input-status').textContent = 'unsaved';
+});
+
+async function loadInput() {
+  document.getElementById('input-status').textContent = 'loading…';
+  try {
+    const r = await api('/files/' + state.inputTab);
+    inputEditor.value = r.content;
+    state.inputDirty = false;
+    document.getElementById('input-status').textContent =
+      r.lines + ' lines · ' + (r.exists ? 'on disk' : 'not yet saved');
+    document.getElementById('input-meta').textContent =
+      state.inputTab + ' · ' + r.lines + ' lines';
+  } catch (e) {
+    document.getElementById('input-status').textContent = 'error: ' + e.message;
+  }
+}
+
+document.getElementById('btn-save').addEventListener('click', async () => {
+  document.getElementById('input-status').textContent = 'saving…';
+  try {
+    const r = await api('/files/' + state.inputTab, {
+      method: 'POST',
+      body: JSON.stringify({content: inputEditor.value}),
+    });
+    state.inputDirty = false;
+    document.getElementById('input-status').textContent = 'saved · ' + r.lines + ' lines';
+    pushLog('SUCCESS', 'UI', 'saved ' + state.inputTab + '.txt (' + r.lines + ' lines)');
+  } catch (e) {
+    document.getElementById('input-status').textContent = 'save failed: ' + e.message;
+  }
+});
+
+document.getElementById('btn-reload').addEventListener('click', async () => {
+  if (state.inputDirty) { if (!confirm('Discard unsaved changes?')) return; }
+  await loadInput();
+});
+
+const outputEditor = document.getElementById('editor-output');
+async function loadOutput() {
+  document.getElementById('output-status').textContent = 'loading…';
+  try {
+    const r = await api('/files/' + state.outputTab);
+    outputEditor.value = r.content;
+    document.getElementById('output-status').textContent =
+      r.lines + ' lines · ' + (r.exists ? 'on disk' : 'empty / not yet written');
+    document.getElementById('output-meta').textContent =
+      state.outputTab + ' · ' + r.lines + ' lines';
+  } catch (e) {
+    document.getElementById('output-status').textContent = 'error: ' + e.message;
+  }
+}
+
+document.getElementById('btn-output-refresh').addEventListener('click', loadOutput);
+document.getElementById('btn-output-download').addEventListener('click', () => {
+  window.location.href = '/files/' + state.outputTab + '/download';
+});
+
+// EXPORT+OUTLOOKS — regenerate the successful-accounts ⨝ outlooks.csv join and
+// download it. Rebuilt server-side on each click so it reflects the latest run.
+document.getElementById('btn-output-export').addEventListener('click', () => {
+  pushLog('EVENT', 'UI', 'exporting successful_accounts_full.csv (joined with outlooks.csv)');
+  window.location.href = '/export/successful';
+});
+
+// DEDUPE — only meaningful for pending_otp. Shows/hides based on active tab.
+const dedupeBtn = document.getElementById('btn-output-dedupe');
+function updateDedupeVisibility() {
+  dedupeBtn.style.display = (state.outputTab === 'pending_otp') ? '' : 'none';
+}
+dedupeBtn.addEventListener('click', async () => {
+  if (!confirm('Dedupe walmart_pending_otp.csv?\n\nKeeps the most recent row per email and drops any email already in successful_accounts.txt.')) return;
+  dedupeBtn.disabled = true;
+  try {
+    const r = await api('/maintenance/dedupe-pending', {method: 'POST'});
+    alert(
+      'Dedupe complete:\n\n' +
+      '  before: ' + r.before + ' rows\n' +
+      '  after:  ' + r.after + ' rows\n' +
+      '  dropped email duplicates: ' + r.dropped_email_dupes + '\n' +
+      '  dropped already-successful: ' + r.dropped_success_dupes
+    );
+    await loadOutput();
+  } catch (e) {
+    alert('Dedupe failed: ' + e.message);
+  } finally {
+    dedupeBtn.disabled = false;
+  }
+});
+
+// Browsers chip: size + CLEAR button. Updated each /state poll.
+function applyBrowsers(b) {
+  if (!b) return;
+  const chip = document.getElementById('browsers-chip');
+  const label = document.getElementById('browsers-size');
+  label.textContent = b.size_mb + ' MB';
+  chip.classList.toggle('warn', !!b.warn && !b.critical);
+  chip.classList.toggle('critical', !!b.critical);
+  chip.title = (
+    b.critical ? 'Browser cache is huge — click CLEAR to reset (next launch re-downloads ~170 MB)'
+    : b.warn ? 'Browser cache is large; consider clearing if you don\'t need older Chromium versions'
+    : 'Patchright Chromium cache size'
+  );
+}
+document.getElementById('btn-clear-browsers').addEventListener('click', async () => {
+  if (state.running) { alert('Stop the run before clearing the browser cache.'); return; }
+  if (!confirm('Wipe the Chromium cache?\n\nNext run will re-download ~170 MB. This is safe and only takes ~30s extra on the next launch.')) return;
+  const btn = document.getElementById('btn-clear-browsers');
+  btn.disabled = true;
+  btn.textContent = '...';
+  try {
+    const r = await api('/maintenance/clear-browsers', {method: 'POST'});
+    alert('Cleared ' + r.cleared_mb + ' MB. Restart the app (or just hit Start) — Chromium will re-download.');
+    await loadStateSnapshot();
+  } catch (e) {
+    alert('Clear failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'CLEAR';
+  }
+});
+
+async function loadStateSnapshot() {
+  try {
+    const r = await api('/state');
+    applyState(r.state, r.running);
+    applyBrowsers(r.browsers);
+  } catch (e) { console.error('state load failed', e); }
+}
+
+async function loadUpdateStatus() {
+  try {
+    const r = await api('/update/status');
+    applyUpdate(r);
+  } catch (e) { console.error('update status load failed', e); }
+}
+
+function applyUpdate(u) {
+  const banner = document.getElementById('update-banner');
+  const text = document.getElementById('update-banner-text');
+  const status = document.getElementById('update-banner-status');
+  const applyBtn = document.getElementById('btn-update-apply');
+
+  document.getElementById('version').textContent = 'v' + (u.current || '?.?.?');
+
+  if (!u.available) {
+    banner.classList.remove('visible');
+    return;
+  }
+  banner.classList.add('visible');
+
+  text.replaceChildren();
+  const strong = document.createElement('strong');
+  strong.textContent = 'UPDATE AVAILABLE';
+  text.appendChild(strong);
+  text.appendChild(document.createTextNode(
+    '  v' + (u.current || '?') + '  →  v' + (u.latest || '?') +
+    (u.release_name && u.release_name !== u.latest ? '  · ' + u.release_name : '')
+  ));
+
+  if (u.downloading) {
+    status.textContent = 'downloading…';
+    applyBtn.disabled = true;
+  } else if (u.downloaded) {
+    status.textContent = 'downloaded · ready to apply';
+    applyBtn.disabled = false;
+  } else {
+    status.textContent = 'click apply to download + restart';
+    applyBtn.disabled = false;
+  }
+}
+
+document.getElementById('btn-update-apply').addEventListener('click', async () => {
+  const status = document.getElementById('update-banner-status');
+  document.getElementById('btn-update-apply').disabled = true;
+  status.textContent = 'requesting apply…';
+  try {
+    await api('/update/apply', {method: 'POST'});
+    status.textContent = 'restarting…';
+    pushLog('EVENT', 'UPDATE', 'restarting to apply update');
+  } catch (e) {
+    status.textContent = 'apply failed: ' + e.message;
+    document.getElementById('btn-update-apply').disabled = false;
+    pushLog('ERROR', 'UPDATE', 'apply failed: ' + e.message);
+  }
+});
+
+function applyState(s, running) {
+  state.running = !!running;
+  document.getElementById('counter-attempts').textContent = s.attempted ?? 0;
+  document.getElementById('counter-ok').textContent = s.succeeded ?? 0;
+  document.getElementById('counter-fail').textContent = s.failed ?? 0;
+  document.getElementById('counter-queue').textContent = s.queue_size ?? 0;
+  setStatus(s.status || 'idle');
+  state.workers = s.workers || {};
+  renderWorkers();
+  document.getElementById('btn-start').disabled = !!running;
+  document.getElementById('btn-stop').disabled = !running;
+  if (s.started_at && !s.ended_at) {
+    document.getElementById('run-duration').textContent =
+      'running ' + formatDuration(Date.now()/1000 - s.started_at);
+  } else if (s.started_at && s.ended_at) {
+    document.getElementById('run-duration').textContent =
+      'last run ' + formatDuration(s.ended_at - s.started_at);
+  }
+  document.getElementById('worker-meta').textContent =
+    Object.keys(state.workers).length + ' active';
+}
+
+function setStatus(status) {
+  const el = document.getElementById('status-pill');
+  el.className = 'status-pill status-' + status;
+  el.textContent = status;
+}
+
+function renderWorkers() {
+  const body = document.getElementById('workers-body');
+  body.replaceChildren();
+  const ids = Object.keys(state.workers).map(Number).sort((a,b)=>a-b);
+  if (ids.length === 0) {
+    const div = document.createElement('div');
+    div.className = 'muted';
+    div.textContent = 'no workers';
+    body.appendChild(div);
+    return;
+  }
+  for (const id of ids) {
+    const w = state.workers[id] || {};
+    const step = w.step || 'idle';
+    const email = w.email || '—';
+    const cls = step === 'idle' ? 'idle'
+              : step === 'done' ? 'done'
+              : step === 'fail' || step === 'error' ? 'fail'
+              : 'running';
+    const row = document.createElement('div');
+    row.className = 'worker-row ' + cls;
+    const idEl = document.createElement('div');
+    idEl.className = 'worker-id';
+    idEl.textContent = 'W' + id;
+    const emailEl = document.createElement('div');
+    emailEl.className = 'worker-email';
+    emailEl.textContent = email;
+    const stepEl = document.createElement('div');
+    stepEl.className = 'worker-step';
+    stepEl.textContent = step;
+    row.appendChild(idEl);
+    row.appendChild(emailEl);
+    row.appendChild(stepEl);
+    body.appendChild(row);
+  }
+}
+
+document.getElementById('btn-start').addEventListener('click', async () => {
+  const num_concurrent = parseInt(document.getElementById('cfg-concurrent').value, 10) || 10;
+  const max_total_accounts = parseInt(document.getElementById('cfg-max').value, 10) || 10000;
+  const email_source = document.getElementById('cfg-source').value || 'emails';
+  try {
+    const r = await api('/start', {
+      method: 'POST',
+      body: JSON.stringify({num_concurrent, max_total_accounts, email_source}),
+    });
+    if (r.ok) {
+      pushLog('EVENT', 'UI', 'start requested: concurrent=' + r.config.num_concurrent + ' max=' + r.config.max_total_accounts + ' source=' + r.config.email_source);
+    } else {
+      pushLog('ERROR', 'UI', 'start refused: ' + r.error);
+    }
+  } catch (e) { pushLog('ERROR', 'UI', 'start failed: ' + e.message); }
+});
+
+document.getElementById('btn-stop').addEventListener('click', async () => {
+  try {
+    const r = await api('/stop', {method: 'POST'});
+    if (r.ok) pushLog('EVENT', 'UI', 'stop requested');
+    else pushLog('ERROR', 'UI', 'stop: ' + r.error);
+  } catch (e) { pushLog('ERROR', 'UI', 'stop failed: ' + e.message); }
+});
+
+const logWrap = document.getElementById('log-wrap');
+const autoScrollCheckbox = document.getElementById('auto-scroll');
+
+function pushLog(level, source, message) {
+  const time = new Date().toLocaleTimeString('en-US', {hour12: false});
+  const line = document.createElement('div');
+  line.className = 'log-line log-' + level;
+  const tEl = document.createElement('span');
+  tEl.className = 'log-time';
+  tEl.textContent = time;
+  const tagEl = document.createElement('span');
+  tagEl.className = 'log-tag';
+  tagEl.textContent = source;
+  const msgEl = document.createElement('span');
+  msgEl.className = 'log-msg';
+  msgEl.textContent = message;
+  line.appendChild(tEl);
+  line.appendChild(tagEl);
+  line.appendChild(msgEl);
+  logWrap.appendChild(line);
+  state.logCount++;
+  document.getElementById('log-meta').textContent = state.logCount + ' events';
+  while (logWrap.childNodes.length > MAX_LOG_LINES) {
+    logWrap.removeChild(logWrap.firstChild);
+  }
+  if (autoScrollCheckbox.checked) {
+    logWrap.scrollTop = logWrap.scrollHeight;
+  }
+}
+
+document.getElementById('btn-log-clear').addEventListener('click', () => {
+  logWrap.replaceChildren();
+  state.logCount = 0;
+  document.getElementById('log-meta').textContent = '0 events';
+});
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const url = proto + '://' + location.host + '/ws';
+  const ws = new WebSocket(url);
+  state.ws = ws;
+  ws.onopen = () => { state.wsRetries = 0; setConn(true); };
+  ws.onclose = () => {
+    setConn(false);
+    state.ws = null;
+    const delay = Math.min(8000, 500 * Math.pow(2, state.wsRetries++));
+    setTimeout(connectWS, delay);
+  };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  ws.onmessage = (e) => {
+    let event;
+    try { event = JSON.parse(e.data); } catch (err) { return; }
+    handleEvent(event);
+  };
+}
+
+function setConn(online) {
+  const el = document.getElementById('conn');
+  el.className = 'conn-pill conn-' + (online ? 'online' : 'offline');
+  el.textContent = online ? 'CONNECTED' : 'DISCONNECTED';
+}
+
+function handleEvent(ev) {
+  const kind = ev.kind;
+  if (kind === 'snapshot') { applyState(ev.state, ev.running); return; }
+  if (kind === 'run.start') {
+    state.running = true;
+    setStatus('running');
+    document.getElementById('btn-start').disabled = true;
+    document.getElementById('btn-stop').disabled = false;
+    pushLog('EVENT', 'RUN', 'start (concurrent=' + ev.num_concurrent + ' max=' + ev.max_total_accounts + ')');
+    return;
+  }
+  if (kind === 'run.end') {
+    state.running = false;
+    document.getElementById('btn-start').disabled = false;
+    document.getElementById('btn-stop').disabled = true;
+    pushLog('EVENT', 'RUN',
+      'end · attempts=' + ev.attempted + ' ok=' + ev.succeeded + ' fail=' + ev.failed +
+      ' remaining=' + ev.remaining + ' duration=' + (ev.duration_s||0).toFixed(1) + 's');
+    loadOutput().catch(()=>{});
+    loadStateSnapshot().catch(()=>{});
+    return;
+  }
+  if (kind === 'queue.ready') { pushLog('EVENT', 'RUN', 'queue ready: ' + ev.attempts_planned + ' attempts planned'); return; }
+  if (kind === 'worker.start') {
+    state.workers[ev.worker_id] = {email: ev.email, step: 'running'};
+    document.getElementById('counter-attempts').textContent =
+      (parseInt(document.getElementById('counter-attempts').textContent) || 0) + 1;
+    renderWorkers();
+    pushLog('EVENT', 'W' + ev.worker_id, 'start ' + ev.email + ' (' + (ev.persona||'') + ')');
+    return;
+  }
+  if (kind === 'worker.success') {
+    state.workers[ev.worker_id] = {email: ev.email, step: 'done'};
+    document.getElementById('counter-ok').textContent =
+      (parseInt(document.getElementById('counter-ok').textContent) || 0) + 1;
+    renderWorkers();
+    pushLog('SUCCESS', 'W' + ev.worker_id, 'OK ' + ev.email + ' auth_code=' + ev.auth_code + '…');
+    return;
+  }
+  if (kind === 'worker.fail') {
+    state.workers[ev.worker_id] = {email: ev.email, step: 'fail'};
+    document.getElementById('counter-fail').textContent =
+      (parseInt(document.getElementById('counter-fail').textContent) || 0) + 1;
+    renderWorkers();
+    pushLog('WARNING', 'W' + ev.worker_id, 'FAIL ' + ev.email + ' ' + ev.code + ' · ' + (ev.message||''));
+    return;
+  }
+  if (kind === 'worker.idle') {
+    state.workers[ev.worker_id] = {email: null, step: 'idle'};
+    renderWorkers();
+    pushLog('EVENT', 'W' + ev.worker_id, 'queue drained, exiting');
+    return;
+  }
+  if (kind === 'worker.cancelled') {
+    state.workers[ev.worker_id] = {email: ev.email, step: 'cancelled'};
+    renderWorkers();
+    pushLog('WARNING', 'W' + ev.worker_id, 'cancelled mid-flight on ' + (ev.email||''));
+    return;
+  }
+  if (kind === 'log') { pushLog(ev.level || 'INFO', ev.logger || 'log', ev.message || ''); return; }
+  if (kind === 'update.status') {
+    applyUpdate(ev);
+    if (ev.available) pushLog('EVENT', 'UPDATE', 'v' + ev.current + ' → v' + ev.latest + ' available');
+    return;
+  }
+  if (kind === 'update.applying') {
+    pushLog('WARNING', 'UPDATE', ev.message || 'restarting to apply update');
+    return;
+  }
+  pushLog('EVENT', kind, JSON.stringify(ev));
+}
+
+function formatDuration(s) {
+  if (!s || s < 0) return '0s';
+  if (s < 60) return s.toFixed(1) + 's';
+  const m = Math.floor(s/60);
+  const sec = Math.floor(s%60);
+  return m + 'm' + sec.toString().padStart(2,'0') + 's';
+}
+
+// 1s poll while running — keeps QUEUE counter live for the operator.
+// Skipped when idle (queue is empty between runs).
+setInterval(() => {
+  if (state.running) loadStateSnapshot().catch(()=>{});
+}, 1000);
+
+(async () => {
+  await loadInput();
+  await loadOutput();
+  await loadStateSnapshot();
+  await loadUpdateStatus();
+  updateDedupeVisibility();
+  connectWS();
+})();
+</script>
+</body>
+</html>

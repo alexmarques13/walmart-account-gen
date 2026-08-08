@@ -1,0 +1,2 @@
+# One email per line — these are the emails Walmart accounts will be created for.
+# Lines starting with `#` are ignored.
